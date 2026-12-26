@@ -6,7 +6,7 @@ import {
   Phone, Search, Zap, Volume2, StopCircle, Mic, 
   Paperclip, Image as ImageIcon, FileText, FileAudio, Video, MicOff, Ban
 } from 'lucide-react';
-import { GoogleGenAI, Chat } from "@google/genai";
+import { requestAI } from "../services/aiService";
 import { useAuth } from '../context/AuthContext';
 import { Tab } from '../App';
 
@@ -45,7 +45,6 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ onNavigate }) => {
   const [showEmergencyModal, setShowEmergencyModal] = useState(false);
   
   const messagesEndRef = useRef<HTMLDivElement>(null);
-  const chatSessionRef = useRef<Chat | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const recognitionRef = useRef<any>(null);
@@ -86,22 +85,6 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ onNavigate }) => {
   useEffect(() => {
     const initChat = async () => {
       try {
-          const apiKey = process.env.API_KEY || "";
-          const baseInstruction = `
-            Bạn là TruthShield AI - Trợ lý An ninh mạng 24/7 chuyên về chống lừa đảo tại Việt Nam.
-            Người dùng hiện tại: ${user?.name || 'Bạn'}, ${isSeniorMode ? 'là Người Cao Tuổi' : 'người dùng phổ thông'}.
-            Ngắn gọn, súc tích, dễ hiểu.
-            Nếu phát hiện các từ khóa nhạy cảm như "công an", "chuyển tiền", "mật khẩu", "otp", hãy bắt đầu câu trả lời bằng cụm từ "[CẢNH BÁO]" để kích hoạt chế độ bảo vệ cao nhất.
-          `;
-
-          if (apiKey) {
-            const ai = new GoogleGenAI({ apiKey });
-            chatSessionRef.current = ai.chats.create({
-              model: 'gemini-2.5-flash',
-              config: { systemInstruction: baseInstruction, tools: [{ googleMaps: {} }] },
-            });
-          }
-
           if (messages.length === 0) {
               const greeting = isSeniorMode 
                   ? `Chào bác ${user?.name || ''}! Cháu là Trợ lý An ninh.`
@@ -170,11 +153,9 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ onNavigate }) => {
     let isRisk = false;
 
     try {
-        if (chatSessionRef.current) {
-            const prompt = currentFile ? `[File: ${currentFile.name}]. ${textToSend}` : textToSend;
-            const result = await chatSessionRef.current.sendMessage({ message: prompt });
-            responseText = result.text;
-        } else { throw new Error("No API Key"); }
+        const prompt = currentFile ? `[Tên tệp, chưa đọc nội dung: ${currentFile.name}]. ${textToSend}` : textToSend;
+        const context = messages.slice(-6).map(m => `${m.role}: ${m.text}`).join("\n").slice(-7000);
+        responseText = await requestAI({ kind: 'chat', text: context + "\nuser: " + prompt });
     } catch (error) {
         const foundKey = Object.keys(OFFLINE_RESPONSES).find(k => textToSend.toLowerCase().includes(k));
         responseText = foundKey ? OFFLINE_RESPONSES[foundKey] : "Tôi đang mất kết nối. Hãy thử lại sau.";

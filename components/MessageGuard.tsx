@@ -59,7 +59,7 @@ const MessageGuard: React.FC = () => {
 
   const handleShare = useCallback(async () => {
     if (!result) return;
-    const resultText = result === 'safe' ? 'AN TOÀN' : result === 'scam' ? 'LỪA ĐẢO' : 'CẦN CẢNH GIÁC';
+    const resultText = result === 'safe' ? 'CHƯA THẤY DẤU HIỆU RÕ' : result === 'scam' ? 'LỪA ĐẢO' : 'CẦN CẢNH GIÁC';
     const shareData = {
         title: 'Cảnh báo từ TruthShield AI',
         text: `[Kiểm tra tin nhắn]\nKết quả: ${resultText}\n\nĐánh giá: ${explanation}\n\nNội dung gốc: "${input}"`,
@@ -191,8 +191,8 @@ const MessageGuard: React.FC = () => {
                              result === 'safe' ? 'text-green-800' :
                              result === 'scam' ? 'text-red-800' : 'text-amber-800'
                          }`}>
-                             {result === 'safe' ? 'Nội dung An toàn' : 
-                              result === 'scam' ? 'CẢNH BÁO LỪA ĐẢO' : 
+                             {result === 'safe' ? 'Chưa thấy dấu hiệu rõ' : 
+                              result === 'scam' ? 'DẤU HIỆU LỪA ĐẢO' : 
                               'Cần Cảnh Giác'}
                          </h3>
                          <p className={`font-medium ${isSeniorMode ? 'text-xl text-slate-900' : 'text-lg text-slate-800'}`}>
