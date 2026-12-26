@@ -1,6 +1,6 @@
 {
-  "name": "business",
-  "description": "Hệ thống an ninh AI cao cấp bảo vệ gia đình khỏi Deepfake và lừa đảo trực tuyến.",
+  "name": "TruthShield",
+  "description": "Prototype for AI-assisted scam awareness and media review.",
   "requestFramePermissions": [
     "microphone",
     "camera",

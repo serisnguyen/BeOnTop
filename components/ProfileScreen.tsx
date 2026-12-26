@@ -220,7 +220,7 @@ const ProfileScreen: React.FC = () => {
                         
                         {/* Custom iOS Toggle */}
                         <div 
-                            onClick={toggleSeniorMode}
+                            data-testid="senior-mode" onClick={toggleSeniorMode}
                             className={`w-14 h-8 rounded-full p-1 cursor-pointer transition-colors duration-300 relative ${isSeniorMode ? 'bg-purple-600' : 'bg-slate-200'}`}
                         >
                             <div className={`w-6 h-6 bg-white rounded-full shadow-md absolute top-1 transition-all duration-300 ${isSeniorMode ? 'left-[calc(100%-1.75rem)]' : 'left-1'}`}></div>
@@ -340,7 +340,7 @@ const ProfileScreen: React.FC = () => {
             </section>
 
             <button 
-                onClick={logout}
+                data-testid="logout" onClick={logout}
                 className={`w-full bg-slate-100 hover:bg-red-50 text-slate-500 hover:text-red-600 font-bold rounded-2xl flex items-center justify-center gap-2 transition-colors ${isSeniorMode ? 'py-5 text-lg' : 'py-4 text-sm'}`}
             >
                 <LogOut size={isSeniorMode ? 24 : 18} /> Đăng Xuất Tài Khoản

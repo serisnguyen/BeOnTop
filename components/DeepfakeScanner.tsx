@@ -38,36 +38,8 @@ const DeepfakeScanner: React.FC = () => {
   const fileType = getFileType(file);
 
   // --- SCIENTIFIC STEPS SIMULATION (ADAPTIVE) ---
-  const getSteps = (type: string) => {
-      if (type === 'audio') {
-          return [
-              "Khởi tạo môi trường Psychoacoustics...",
-              "Phân tích biểu đồ quang phổ (Spectrogram)...",
-              "Kiểm tra độ rung dây thanh quản (Micro-tremors)...",
-              "Phát hiện dấu hiệu Vocoder (Metallic artifacts)...",
-              "Tổng hợp chỉ số sinh trắc học..."
-          ];
-      }
-      return [
-          "Khởi tạo môi trường Forensic v4.5...",
-          "Trích xuất bản đồ PPG (Lưu lượng máu)...",
-          "Quét mạng nơ-ron tích chập (CNN) tìm lỗi ánh sáng...",
-          "Kiểm tra độ khớp khẩu hình (Phoneme-Viseme)...",
-          "Tổng hợp chỉ số sinh trắc học..."
-      ];
-  };
-
-  const steps = getSteps(fileType);
-
-  // --- TECH STACK BADGES CONFIG ---
-  const techStack = [
-      { name: "Intel FakeCatcher", icon: <HeartPulse size={14} className="text-rose-500" /> },
-      { name: "Microsoft Auth", icon: <ShieldCheck size={14} className="text-blue-500" /> },
-      { name: "Hive AI", icon: <Layers size={14} className="text-purple-500" /> },
-      { name: "Forensic CNN", icon: <Cpu size={14} className="text-cyan-500" /> },
-      { name: "Phoneme-Viseme", icon: <Mic2 size={14} className="text-orange-500" /> },
-      { name: "Spectral Analysis", icon: <Activity size={14} className="text-emerald-500" /> },
-  ];
+  const steps = ["Chuẩn bị tệp...", "Gửi yêu cầu AI...", "Đang chờ phản hồi..."];
+  const techStack = [{ name: "Gemini — nhận định định tính", icon: <Cpu size={14} /> }];
 
   useEffect(() => {
       return () => {
@@ -124,14 +96,7 @@ const DeepfakeScanner: React.FC = () => {
         setAnalysisStep(steps.length - 1); // Finish steps
         incrementUsage('deepfake');
 
-        // Save to history
-        addDeepfakeScan({
-            fileName: file.name,
-            fileType: type,
-            result: data.isDeepfake ? 'FAKE' : 'REAL',
-            confidenceScore: data.confidenceScore
-        });
-
+        // Qualitative reviews are not saved as verified REAL/FAKE history.
         setTimeout(() => {
             setResult(data);
             setStatus('result');
@@ -140,7 +105,7 @@ const DeepfakeScanner: React.FC = () => {
     } catch (error) {
         clearInterval(stepInterval);
         setStatus('idle');
-        alert("Lỗi phân tích.");
+        alert("Không thể phân tích. Kiểm tra cấu hình AI, định dạng tệp và giới hạn 5 MB.");
     }
   };
 
@@ -187,92 +152,12 @@ const DeepfakeScanner: React.FC = () => {
 
   const renderResult = () => {
       if (!result) return null;
-      const isFake = result.isDeepfake;
-      const themeText = isFake ? 'text-red-600' : 'text-green-600';
-      const themeBorder = isFake ? 'border-red-200' : 'border-green-200';
-      const themeBg = isFake ? 'bg-red-50' : 'bg-green-50';
-
       return (
-          <div className={`rounded-[32px] h-full flex flex-col border-2 overflow-hidden bg-white shadow-xl ${themeBorder}`}>
-              
-              {/* HEADER */}
-              <div className={`p-8 flex items-center justify-between border-b ${themeBorder} ${themeBg}`}>
-                  <div>
-                      <div className="flex items-center gap-2 mb-2">
-                           <span className="bg-slate-900 text-white text-[10px] font-mono px-2 py-0.5 rounded uppercase tracking-widest flex items-center gap-1">
-                               <Cpu size={10} /> AI Confidence
-                           </span>
-                      </div>
-                      <h2 className={`text-6xl font-black uppercase tracking-tighter leading-none ${themeText}`}>
-                          {isFake ? 'FAKE' : 'REAL'}
-                      </h2>
-                      <p className="font-bold text-slate-500 text-sm mt-1 uppercase tracking-wider">Kết quả phân tích</p>
-                  </div>
-                  <div className={`w-28 h-28 rounded-full border-8 flex flex-col items-center justify-center bg-white shadow-lg ${isFake ? 'border-red-500 text-red-600' : 'border-green-500 text-green-600'}`}>
-                      <span className="text-3xl font-black">{result.confidenceScore}</span>
-                      <span className="text-[10px] font-bold uppercase">%</span>
-                  </div>
-              </div>
-
-              <div className="p-8 flex-1 overflow-y-auto custom-scrollbar">
-                  
-                  {/* EXPLANATION */}
-                  <div className="mb-8">
-                      <h3 className="font-bold text-slate-900 text-sm uppercase flex items-center gap-2 mb-3">
-                          <Activity size={16} /> Giải thích kỹ thuật
-                      </h3>
-                      <p className="text-slate-700 leading-relaxed font-medium bg-slate-50 p-5 rounded-2xl border border-slate-100">
-                          {result.explanation}
-                      </p>
-                  </div>
-
-                  {/* METRICS - ADAPTIVE LABELS */}
-                  <div className="space-y-6 mb-8">
-                      {/* Metric 1: Biological (PPG or Jitter) */}
-                      <MetricBar 
-                          label={fileType === 'audio' ? "Độ tự nhiên thanh quản" : "Tín hiệu sinh học (PPG)"}
-                          sub={fileType === 'audio' ? "Micro-tremors & Hơi thở" : "Độ tự nhiên của mạch máu dưới da"}
-                          score={result.details.biologicalScore}
-                          icon={<HeartPulse size={18} />}
-                      />
-                      
-                      {/* Metric 2: Structural (CNN or Spectral) */}
-                      <MetricBar 
-                          label={fileType === 'audio' ? "Phổ âm thanh (Spectral)" : "Độ nguyên vẹn hình ảnh"}
-                          sub={fileType === 'audio' ? "Không có lỗi Vocoder/Metallic" : "Không có lỗi ánh sáng/bóng đổ (CNN)"}
-                          score={result.details.visualIntegrityScore}
-                          icon={fileType === 'audio' ? <Activity size={18} /> : <Eye size={18} />}
-                      />
-
-                      {/* Metric 3: Sync/Env (Audio Sync or Noise Floor) */}
-                      {result.details.audioSyncScore !== null && (
-                          <MetricBar 
-                              label={fileType === 'audio' ? "Môi trường & Tạp âm" : "Đồng bộ âm thanh"}
-                              sub={fileType === 'audio' ? "Noise Floor tự nhiên" : "Khớp giữa khẩu hình và âm thanh"}
-                              score={result.details.audioSyncScore}
-                              icon={fileType === 'audio' ? <Mic size={18} /> : <Mic size={18} />}
-                          />
-                      )}
-                  </div>
-
-                  {/* ARTIFACTS */}
-                  {result.artifacts && result.artifacts.length > 0 && (
-                      <div className="bg-red-50 rounded-2xl p-5 border border-red-100">
-                          <h3 className="font-bold text-red-800 text-xs uppercase mb-3 flex items-center gap-2">
-                              <AlertCircle size={16} /> Phát hiện lỗi (Artifacts)
-                          </h3>
-                          <ul className="space-y-2">
-                              {result.artifacts.map((artifact: string, i: number) => (
-                                  <li key={i} className="flex items-start gap-2 text-sm text-red-700 font-medium">
-                                      <span className="w-1.5 h-1.5 rounded-full bg-red-500 mt-1.5 flex-shrink-0"></span>
-                                      {artifact}
-                                  </li>
-                              ))}
-                          </ul>
-                      </div>
-                  )}
-              </div>
-          </div>
+        <div className="rounded-[32px] h-full flex flex-col border border-slate-200 bg-white overflow-auto p-8">
+          <h2 className="text-2xl font-bold text-slate-900 mb-4">Nhận định AI (chưa xác minh)</h2>
+          <p className="text-amber-800 bg-amber-50 p-4 rounded-xl mb-6">Không phải kết luận thật/giả. Mô hình không thực hiện kiểm định pháp y hoặc đo tín hiệu sinh học.</p>
+          <p className="text-slate-700 whitespace-pre-wrap leading-relaxed">{result.explanation}</p>
+        </div>
       );
   };
 
@@ -285,14 +170,14 @@ const DeepfakeScanner: React.FC = () => {
               <div className="flex-1">
                   <div className="flex items-center gap-2 mb-2">
                        <span className="bg-slate-900 text-white text-[10px] font-mono px-2 py-0.5 rounded uppercase tracking-widest flex items-center gap-1">
-                           <Terminal size={10} /> Forensic Module v5.0
+                           <Terminal size={10} /> Prototype
                        </span>
                   </div>
                   <h2 className="text-3xl md:text-4xl font-black text-slate-900 mb-2 tracking-tight">
                       Deepfake Scanner
                   </h2>
                   <p className="text-slate-500 font-medium max-w-2xl text-sm mb-4">
-                      Công cụ phân tích pháp y kỹ thuật số. Phát hiện Deepfake khuôn mặt & giọng nói.
+                      Đánh giá định tính ảnh, âm thanh hoặc video bằng Gemini. Chỉ dùng dữ liệu thử nghiệm có quyền chia sẻ; tối đa 5 MB.
                   </p>
 
                   {/* Powered By / Tech Stack Row - REFACTORED TO WRAP */}
@@ -375,9 +260,9 @@ const DeepfakeScanner: React.FC = () => {
                    <div className="bg-white rounded-[32px] border border-slate-200 p-8 h-full flex flex-col items-center justify-center text-center shadow-sm">
                        <FileImage size={48} className="text-slate-300 mb-4" />
                        <h3 className="font-bold text-xl text-slate-900 mb-1">{file.name}</h3>
-                       <p className="text-slate-400 text-sm mb-8">Sẵn sàng phân tích.</p>
+                       <p className="text-slate-400 text-sm mb-8">Tệp sẽ được gửi đến Gemini khi bấm phân tích.</p>
                        <button 
-                          onClick={startAnalysis}
+                          data-testid="analyze-media" onClick={startAnalysis}
                           className="bg-blue-600 text-white rounded-xl font-bold px-10 py-4 hover:bg-blue-700 transition-all shadow-xl shadow-blue-200 active:scale-95 flex items-center gap-2"
                       >
                           <Cpu size={20} /> KÍCH HOẠT QUÉT AI
@@ -401,7 +286,7 @@ const DeepfakeScanner: React.FC = () => {
           <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
               <div className="bg-white w-full max-w-2xl rounded-[32px] overflow-hidden shadow-2xl flex flex-col max-h-[80vh] animate-in zoom-in duration-200">
                   <div className="p-6 border-b border-slate-100 flex items-center justify-between">
-                      <h3 className="font-black text-2xl text-slate-900">Lịch sử quét Deepfake</h3>
+                      <h3 className="font-black text-2xl text-slate-900">Lịch sử mô phỏng cũ (chưa xác minh)</h3>
                       <button onClick={() => setShowHistory(false)} className="p-2 hover:bg-slate-100 rounded-full"><X size={24} /></button>
                   </div>
                   <div className="flex-1 overflow-y-auto p-6 bg-slate-50">

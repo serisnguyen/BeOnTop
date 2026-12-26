@@ -77,7 +77,7 @@ const AppContent: React.FC = () => {
   };
 
   return (
-    <div className={`flex flex-col h-full w-full overflow-hidden transition-colors duration-500 ${isSeniorMode ? 'bg-[#FFFBEB]' : 'bg-[#F8FAFC]'}`} data-senior-mode={isSeniorMode}>
+    <div className={`flex flex-col h-full w-full overflow-hidden transition-colors duration-500 ${isSeniorMode ? 'bg-[#FFFBEB]' : 'bg-[#F8FAFC]'}`} data-senior-mode={isSeniorMode} data-testid="app-shell">
       
       {/* --- DESKTOP SIDEBAR (Hidden Mobile) --- */}
       <aside className="hidden lg:flex w-80 flex-col bg-white/80 backdrop-blur-xl border-r border-white/50 shadow-2xl fixed h-full z-30 pt-8 px-6">
@@ -87,7 +87,7 @@ const AppContent: React.FC = () => {
             </div>
             <div>
                <h1 className="font-black text-xl tracking-tight text-slate-900 leading-none">TruthShield</h1>
-               <span className="text-[10px] font-bold text-blue-600 uppercase tracking-widest">AI Protection</span>
+               <span className="text-[10px] font-bold text-blue-600 uppercase tracking-widest">Demo prototype</span>
             </div>
           </div>
           <nav className="space-y-2">
@@ -123,6 +123,7 @@ const AppContent: React.FC = () => {
               </button> 
           </header>
 
+          <div className="shrink-0 bg-blue-950 text-white text-xs px-4 py-2 text-center font-medium" role="status">Demo giáo dục · Dữ liệu mô phỏng · Không bảo đảm phát hiện lừa đảo</div>
           {/* Scrollable Content - INCREASED PADDING BOTTOM TO 180px */}
           <div className="flex-1 overflow-y-auto overflow-x-hidden no-scrollbar pb-[180px] lg:pb-0 relative z-10 touch-pan-y">
              <Suspense fallback={<LoadingFallback />}>
@@ -157,27 +158,28 @@ const AppContent: React.FC = () => {
                   /* NORMAL MODE NAV - GROUNDED (UPDATED) */
                   <div className="pointer-events-auto bg-white/95 backdrop-blur-xl border-t border-slate-100 shadow-[0_-4px_20px_rgba(0,0,0,0.05)] w-full px-2 pt-2 pb-safe">
                       <div className="flex items-end justify-around gap-1 w-full max-w-lg mx-auto relative h-14">
-                          <NavTabNormal icon={<Home />} isActive={activeTab === 'home'} onClick={() => setActiveTab('home')} />
-                          <NavTabNormal icon={<Search />} isActive={activeTab === 'lookup'} onClick={() => setActiveTab('lookup')} />
-                          <NavTabNormal icon={<MessageSquareText />} isActive={activeTab === 'messagescan'} onClick={() => setActiveTab('messagescan')} />
+                          <NavTabNormal icon={<Home />} label="Trang chủ" isActive={activeTab === 'home'} onClick={() => setActiveTab('home')} />
+                          <NavTabNormal icon={<Search />} label="Tra cứu" isActive={activeTab === 'lookup'} onClick={() => setActiveTab('lookup')} />
+                          <NavTabNormal icon={<MessageSquareText />} label="Tin nhắn" isActive={activeTab === 'messagescan'} onClick={() => setActiveTab('messagescan')} />
                           
                           {/* Chat Button - Elevated in grounded bar */}
                           <div className="relative -top-6 px-2 z-10">
                              <button 
                                 onClick={() => setActiveTab('chat')}
+                                aria-label="Trợ lý AI"
                                 className={`w-14 h-14 rounded-2xl flex items-center justify-center transition-all shadow-lg active:scale-95 border-4 border-white ${activeTab === 'chat' ? 'bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-blue-400/40 ring-2 ring-blue-100' : 'bg-slate-900 text-white ring-2 ring-slate-100'}`}
                               >
                                   <Sparkles size={26} fill={activeTab === 'chat' ? "currentColor" : "none"} strokeWidth={2} />
                               </button>
                           </div>
 
-                          <NavTabNormal icon={<ScanFace />} isActive={activeTab === 'scanner'} onClick={() => setActiveTab('scanner')} />
-                          <NavTabNormal icon={<BookOpen />} isActive={activeTab === 'library'} onClick={() => setActiveTab('library')} />
-                          <NavTabNormal icon={<UserCircle />} isActive={activeTab === 'profile'} onClick={() => setActiveTab('profile')} />
+                          <NavTabNormal icon={<ScanFace />} label="Media" isActive={activeTab === 'scanner'} onClick={() => setActiveTab('scanner')} />
+                          <NavTabNormal icon={<BookOpen />} label="Thư viện" isActive={activeTab === 'library'} onClick={() => setActiveTab('library')} />
+                          <NavTabNormal icon={<UserCircle />} label="Cá nhân" isActive={activeTab === 'profile'} onClick={() => setActiveTab('profile')} />
                       </div>
                   </div>
               )}
-          </div>
+          </nav>
 
       </main>
 
@@ -199,9 +201,11 @@ const App: React.FC = () => {
 
 // --- NAV COMPONENTS ---
 
-const NavTabNormal = ({ icon, isActive, onClick }: any) => (
+const NavTabNormal = ({ icon, isActive, onClick, label }: any) => (
     <button 
         onClick={onClick}
+        aria-label={label}
+        aria-current={isActive ? "page" : undefined}
         className={`flex-1 h-full pb-2 rounded-xl transition-all relative flex flex-col items-center justify-end active:scale-90 gap-1 ${isActive ? 'text-blue-600' : 'text-slate-400 hover:text-slate-600'}`}
     >
         {React.cloneElement(icon, { 
@@ -216,6 +220,8 @@ const NavTabNormal = ({ icon, isActive, onClick }: any) => (
 const NavTabSenior = ({ icon, label, isActive, onClick }: any) => (
     <button 
         onClick={onClick}
+        aria-label={label}
+        aria-current={isActive ? "page" : undefined}
         className={`flex flex-col items-center justify-center flex-1 h-full gap-0.5 active:scale-95 transition-transform px-1 pb-1 ${isActive ? 'text-amber-800' : 'text-amber-800/50'}`}
     >
         {React.cloneElement(icon, { size: 28, strokeWidth: 2.5 })}
@@ -226,6 +232,8 @@ const NavTabSenior = ({ icon, label, isActive, onClick }: any) => (
 const NavSideItem = ({ icon, label, isActive, onClick }: any) => (
     <button 
         onClick={onClick}
+        aria-label={label}
+        aria-current={isActive ? "page" : undefined}
         className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl font-bold transition-all ${isActive ? 'bg-blue-50 text-blue-600' : 'text-slate-500 hover:bg-slate-50'}`}
     >
         {icon}

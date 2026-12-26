@@ -22,3 +22,12 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Local credentials
+.env
+.env.*
+!.env.example
+
+# Playwright transient outputs
+test-results/
+playwright-report/
