@@ -262,7 +262,7 @@ const DeepfakeScanner: React.FC = () => {
                        <h3 className="font-bold text-xl text-slate-900 mb-1">{file.name}</h3>
                        <p className="text-slate-400 text-sm mb-8">Tệp sẽ được gửi đến Gemini khi bấm phân tích.</p>
                        <button 
-                          onClick={startAnalysis}
+                          data-testid="analyze-media" onClick={startAnalysis}
                           className="bg-blue-600 text-white rounded-xl font-bold px-10 py-4 hover:bg-blue-700 transition-all shadow-xl shadow-blue-200 active:scale-95 flex items-center gap-2"
                       >
                           <Cpu size={20} /> KÍCH HOẠT QUÉT AI

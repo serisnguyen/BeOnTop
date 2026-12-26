@@ -1,5 +1,5 @@
 
-import React, { createContext, useState, useContext, useEffect, useCallback } from 'react';
+import React, { createContext, useState, useContext, useEffect, useCallback, useRef } from 'react';
 import { 
   User, 
   AlertHistoryItem, 
@@ -37,7 +37,7 @@ interface AuthContextType {
   isLoading: boolean;
   isOnboarding: boolean;
   completeOnboarding: () => void;
-  login: (phone: string) => Promise<void>;
+  login: (phone: string, name?: string) => Promise<void>;
   logout: () => void;
   incomingCall: CallLogItem | null;
   setIncomingCall: (call: CallLogItem | null) => void;
@@ -77,6 +77,8 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
+  const userRef = useRef<User | null>(null);
+  useEffect(() => { userRef.current = user; }, [user]);
   const [isLoading, setIsLoading] = useState(true);
   const [isOnboarding, setIsOnboarding] = useState(false);
   const [incomingCall, setIncomingCall] = useState<CallLogItem | null>(null);
@@ -155,28 +157,28 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   const persistUser = (userData: User) => {
+    userRef.current = userData;
     setUser(userData);
     localStorage.setItem('truthshield_profile_cache', JSON.stringify(userData));
   };
 
   const userActions = useUserProfile({ user, persistUser });
   
-  const login = async (phone: string) => {
+  const login = async (phone: string, name = "Demo User") => {
     return new Promise<void>((resolve) => {
       setTimeout(() => {
         const storedProfile = localStorage.getItem('truthshield_profile_cache');
         let finalUser: User | null = null;
         
         if (storedProfile) {
-            const u = JSON.parse(storedProfile);
-            if (u.phone === phone) finalUser = u;
+            try { const u = JSON.parse(storedProfile); if (u.phone === phone) finalUser = u; } catch { /* discard invalid cache */ }
         }
 
         if (!finalUser) {
           setIsOnboarding(true);
           finalUser = {
             id: Date.now().toString(),
-            name: "Người dùng", 
+            name: name,
             phone: phone,
             contacts: MOCK_PHONE_CONTACTS.map(c => ({ id: c.phone, name: c.name, phone: c.phone })),
             alertHistory: [],
@@ -208,6 +210,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const logout = () => {
+    userRef.current = null;
     setUser(null);
     localStorage.removeItem('truthshield_token');
     localStorage.removeItem('truthshield_profile_cache');
@@ -255,14 +258,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const incrementUsage = (feature: 'deepfake' | 'message' | 'lookup') => {
-      if (!user || user.plan === 'monthly' || user.plan === 'yearly') return;
+      const current = userRef.current;
+      if (!current || current.plan === 'monthly' || current.plan === 'yearly') return;
 
-      const newUsage = { ...user.usage };
+      const newUsage = { ...current.usage };
       if (feature === 'deepfake') newUsage.deepfakeScans += 1;
       if (feature === 'message') newUsage.messageScans += 1;
       if (feature === 'lookup') newUsage.callLookups += 1;
 
-      const updatedUser = { ...user, usage: newUsage };
+      const updatedUser = { ...current, usage: newUsage };
       persistUser(updatedUser);
   };
 
@@ -277,15 +281,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
               if (result) {
                   resolve(result);
               } else {
-                  const isRandomSpam = Math.random() < 0.3; 
-                  resolve({
-                      phoneNumber: phone,
-                      carrier: 'Unknown / Chưa xác định',
-                      tags: isRandomSpam ? ['spam'] : [],
-                      reportCount: isRandomSpam ? Math.floor(Math.random() * 20) : 0,
-                      reputationScore: isRandomSpam ? 45 : 80,
-                      communityLabel: isRandomSpam ? 'Có báo cáo rải rác' : 'Chưa có báo cáo từ cộng đồng'
-                  });
+                  resolve(null); // Unknown numbers have no verified or simulated entry.
               }
           }, 400); 
       });

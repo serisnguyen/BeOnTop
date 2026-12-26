@@ -1,0 +1,1 @@
+module.exports = { content: ['./index.html', './*.tsx', './components/**/*.{ts,tsx}', './context/**/*.{ts,tsx}'], theme: { extend: { fontFamily: { sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'] } } }, plugins: [] };

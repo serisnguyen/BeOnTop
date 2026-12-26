@@ -111,11 +111,11 @@ const MessageGuard: React.FC = () => {
                 Kiểm Tra <span className={theme.highlight}>Tin Nhắn</span>
             </h2>
             <p className={`${isSeniorMode ? 'text-xl' : 'text-base'} ${theme.textSub} font-medium`}>
-                AI phân tích ngữ nghĩa để phát hiện lừa đảo.
+                Kiểm tra dấu hiệu đáng lưu ý; kết quả không phải xác minh độc lập.
             </p>
         </div>
         <button 
-            onClick={() => setShowHistory(true)}
+            data-testid="message-history" onClick={() => setShowHistory(true)}
             className={`p-3 rounded-xl border transition-all active:scale-95 bg-white shadow-sm hover:bg-slate-50`}
         >
             <History size={isSeniorMode ? 28 : 24} className="text-slate-600" />
@@ -160,7 +160,7 @@ const MessageGuard: React.FC = () => {
                </button>
                
                <button 
-                 onClick={analyzeMessage}
+                 data-testid="analyze-message" onClick={analyzeMessage}
                  disabled={analyzing || !input || isLimitReached}
                  className={`px-8 py-3 rounded-2xl font-black text-base flex items-center justify-center gap-2 shadow-lg active:scale-95 transition-all ${analyzing ? 'opacity-80' : ''} ${theme.buttonAction}`}
                >

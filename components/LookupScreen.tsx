@@ -16,6 +16,7 @@ const LookupScreen: React.FC<LookupScreenProps> = ({ onBack }) => {
     const [debouncedSearchTerm, setDebouncedSearchTerm] = useState('');
     const [result, setResult] = useState<PhoneLookupResult | null>(null);
     const [isLoading, setIsLoading] = useState(false);
+    const [hasSearched, setHasSearched] = useState(false);
     const [showReportModal, setShowReportModal] = useState(false);
     const [showSuggestions, setShowSuggestions] = useState(false);
     const [showPremiumModal, setShowPremiumModal] = useState(false);
@@ -30,7 +31,7 @@ const LookupScreen: React.FC<LookupScreenProps> = ({ onBack }) => {
                 phone: p.phoneNumber,
                 label: p.communityLabel || 'Spam',
                 reports: p.reportCount > 1000 ? `${(p.reportCount/1000).toFixed(1)}k` : p.reportCount.toString(),
-                trend: Math.random() > 0.5 ? 'up' : 'down',
+                trend: 'up',
                 isScam: p.tags.includes('scam')
             }));
     }, []);
@@ -58,6 +59,7 @@ const LookupScreen: React.FC<LookupScreenProps> = ({ onBack }) => {
 
         setIsLoading(true);
         setResult(null);
+        setHasSearched(true);
         if (phoneToSearch) setSearchTerm(phoneToSearch);
         setShowSuggestions(false);
 
@@ -155,7 +157,7 @@ const LookupScreen: React.FC<LookupScreenProps> = ({ onBack }) => {
                     </button>
                     <div>
                         <h2 className={`font-black text-slate-900 ${isSeniorMode ? 'text-3xl' : 'text-2xl'}`}>Tra Cứu Số</h2>
-                        <p className="text-slate-500 text-sm">Cơ sở dữ liệu Global Spam</p>
+                        <p className="text-slate-500 text-sm">Cơ sở dữ liệu mô phỏng (demo)</p>
                     </div>
                 </div>
                 {user?.plan === 'free' && (
@@ -184,7 +186,7 @@ const LookupScreen: React.FC<LookupScreenProps> = ({ onBack }) => {
                         aria-label="Nhập số điện thoại cần tra cứu"
                     />
                     <button 
-                        onClick={() => handleSearch()}
+                        data-testid="lookup-submit" onClick={() => handleSearch()}
                         disabled={isLoading || searchTerm.length < 3 || isLimitReached}
                         className={`bg-blue-600 hover:bg-blue-700 text-white rounded-2xl font-bold transition-all flex items-center gap-2 shadow-md active:scale-95 disabled:opacity-50 flex-shrink-0 ${isSeniorMode ? 'px-8 py-4 text-xl' : 'px-6 py-3'}`}
                         aria-label="Thực hiện tra cứu"
@@ -232,6 +234,7 @@ const LookupScreen: React.FC<LookupScreenProps> = ({ onBack }) => {
             </div>
 
             {/* Result Area */}
+            {hasSearched && !isLoading && !result && <div role="status" className="mb-6 rounded-xl border border-slate-200 bg-white p-4 text-slate-700">Không có dữ liệu mẫu cho số này. Không thể xác nhận an toàn hay lừa đảo.</div>}
             {result ? (
                 <div className="animate-in slide-in-from-bottom duration-500">
                     {(() => {

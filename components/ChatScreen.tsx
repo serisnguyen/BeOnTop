@@ -322,7 +322,7 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ onNavigate }) => {
                  <input 
                     ref={inputRef}
                     className={`flex-1 bg-transparent border-none outline-none text-slate-900 placeholder-slate-400 max-h-32 w-full font-medium ${isSeniorMode ? 'text-xl' : 'text-base'}`}
-                    placeholder={isListening ? "Đang nghe..." : "Nhập tin nhắn..."}
+                    data-testid="chat-input" placeholder={isListening ? "Đang nghe..." : "Nhập tin nhắn..."}
                     value={input}
                     onChange={(e) => setInput(e.target.value)}
                     onKeyDown={(e) => e.key === 'Enter' && handleSend()}
@@ -339,7 +339,7 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ onNavigate }) => {
              </button>
              
              <button 
-                onClick={() => handleSend()} 
+                data-testid="send-chat" onClick={() => handleSend()} 
                 disabled={!input.trim() && !attachedFile} 
                 className="bg-blue-600 rounded-full text-white h-12 w-12 flex items-center justify-center shadow-lg shadow-blue-200 active-scale touch-target disabled:opacity-50 disabled:shadow-none transition-all hover:bg-blue-700"
              >

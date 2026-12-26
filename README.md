@@ -4,6 +4,23 @@ TruthShield is a Vietnamese-language, mobile-oriented web prototype for explorin
 
 **Status:** Review prototype; not a verified fraud detector, telecom integration, forensic system, or production security service. The current review branch is based on BeOnTop, one of the original TruthShield variants.
 
+## Demo screenshots
+
+Captured from the running application on Windows using Playwright / Microsoft Edge. The demo uses a synthetic profile and no real phone number or personal records. The message screenshot shows the actual offline fallback (not a Gemini response).
+
+![TruthShield desktop dashboard](docs/screenshots/dashboard.png)
+
+| Message review | Media review |
+|---|---|
+| ![Offline message warning](docs/screenshots/message-review.png) | ![Media review screen](docs/screenshots/media-review.png) |
+
+<details>
+<summary>Mobile layout</summary>
+
+<img src="docs/screenshots/mobile-dashboard.png" width="320" alt="TruthShield mobile dashboard" />
+
+</details>
+
 ## What is implemented
 
 | Area | Implementation |
@@ -11,19 +28,19 @@ TruthShield is a Vietnamese-language, mobile-oriented web prototype for explorin
 | Message review | Optional Gemini assessment; conservative keyword/uncertainty fallback |
 | Chat assistant | Optional Gemini response, recent text context and local offline responses |
 | Media review | Optional qualitative Gemini observations for supported image/audio/video files up to 5 MB; no real/fake verdict |
-| Phone and community screens | UI simulations, sample data and rule-based scores; not live carrier or reputation checks |
-| Account and usage settings | Browser-local prototype state; not secure authentication or billing |
+| Phone and community screens | Explicit sample data and rule-based simulations; unknown numbers return no data, not a fabricated reputation |
+| Account and usage settings | Synthetic demo profile stored locally; no secure authentication or billing |
 
 ## Run locally
 
 Prerequisites: Node.js 22 or later and npm.
 
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
-Open http://127.0.0.1:3000. The UI can be explored without a key; online AI requests will be unavailable and some features will use an explicitly limited fallback.
+Open http://127.0.0.1:3000. Select **Bắt đầu trải nghiệm** (Start demo). No real phone number or account is required. The UI works without a key; online AI requests will be unavailable and applicable features will use an explicitly limited fallback.
 
 For optional AI functionality, copy `.env.example` to `.env.local` and set `GEMINI_API_KEY` in that local file. Never commit it. Restart the dev server. The key is consumed only by the local Vite server middleware; it is not injected into browser code.
 
@@ -31,10 +48,12 @@ Use only synthetic examples or files you have permission to send to the AI provi
 
 ```bash
 npm test
+npm run typecheck
 npm run build
+npm run test:e2e
 ```
 
-The unit tests cover the local middleware's input validation and response handling using a fake provider. The build produces a static frontend; `npm run preview` does not provide the AI backend. Do not expose the development server on the internet. A production service would need separately deployed authenticated endpoints, quotas, rate limiting, privacy controls, monitoring, and independent evaluation.
+The unit tests cover local middleware validation using a fake provider. Browser tests use Microsoft Edge via Playwright and cover demo onboarding, navigation, offline message/chat, history, phone lookup, media UI with a stubbed response, and mobile settings. See [test report](docs/testing.md). The build produces a static frontend; `npm run preview` does not provide the AI backend. Do not expose the development server on the internet. A production service would need separately deployed authenticated endpoints, quotas, rate limiting, privacy controls, monitoring, and independent evaluation.
 
 ## Project structure
 
@@ -57,7 +76,7 @@ vite.config.ts    Local development configuration
 
 Browser (React / TypeScript) → same-origin local `/api/ai` → Gemini API (optional).
 
-Browser-local state and mocked datasets remain separate from the AI call. The UI uses Tailwind via CDN and Google Fonts, so the visual experience depends on external resources. A fresh deployment and real AI calls require further verification.
+Browser-local state and mocked datasets remain separate from the AI call. Tailwind is bundled locally with Vite; the optional Google font falls back to system fonts. Real Gemini API calls and a deployed production service still require separate verification.
 
 ## Known limitations
 

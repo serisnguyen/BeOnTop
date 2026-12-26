@@ -330,7 +330,7 @@ const CallOverlay: React.FC<CallOverlayProps> = ({ call }) => {
                      <div className="text-center">
                          <p className="text-slate-300 mb-8 text-lg font-medium">Hệ thống đã tự động ngắt kết nối.</p>
                          <button 
-                             onClick={() => setIncomingCall(null)}
+                             data-testid="dismiss-call" onClick={() => setIncomingCall(null)}
                              className="bg-white hover:bg-slate-100 text-slate-900 w-full py-5 rounded-2xl font-black text-xl shadow-xl transition-transform active:scale-95"
                          >
                              Đóng
@@ -345,7 +345,7 @@ const CallOverlay: React.FC<CallOverlayProps> = ({ call }) => {
                          {/* Decline Button (Left) */}
                          <div className="flex flex-col items-center gap-3">
                             <button 
-                                onClick={handleDecline}
+                                data-testid="decline-call" onClick={handleDecline}
                                 className={`${isDangerous ? 'w-16 h-16 bg-white/20 border-2 border-white/30 hover:bg-white/30' : 'w-20 h-20 bg-red-600 hover:bg-red-700 border-4 border-red-700'} rounded-full flex items-center justify-center text-white shadow-2xl transition-transform active:scale-95`}
                             >
                                 <PhoneOff size={isDangerous ? 28 : 36} fill="currentColor" />
