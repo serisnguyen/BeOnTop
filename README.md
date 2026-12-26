@@ -2,7 +2,7 @@
 
 TruthShield is a Vietnamese-language, mobile-oriented web prototype for exploring AI-assisted scam awareness. It combines a message review workflow, a conversational assistant, a media review interface, and simulated phone and community data.
 
-**Status:** Review prototype; not a verified fraud detector, telecom integration, forensic system, or production security service. The current review branch is based on BeOnTop, one of the original TruthShield variants.
+**Status:** Development prototype; not a verified fraud detector, telecom integration, forensic system, or production security service. This is the maintained version of TruthShield, formerly BeOnTop.
 
 ## Demo screenshots
 
@@ -85,8 +85,8 @@ Browser-local state and mocked datasets remain separate from the AI call. Tailwi
 - The browser does not intercept real phone calls or verify phone numbers through a live database.
 - The attachment in chat transmits its name, not its content. Media review is a separate workflow.
 - There is no secure production account, billing, or backend persistence.
-- No explicit project license is assigned in this branch; third-party dependency terms still apply.
+- No explicit project license is assigned; third-party dependency terms still apply.
 
 ## Development history
 
-This project began as an AI Studio-assisted prototype. The current branch standardizes the code and documentation and preserves the original variants for comparison. See [variant comparison](docs/variant-comparison.md) for the consolidation plan. No claims of independent authorship or measured detection performance are made.
+This project began as an AI Studio-assisted prototype. The reviewed implementation was merged into main. Earlier variants are preserved as read-only archives: [truthshield-legacy](https://github.com/serisnguyen/truthshield-legacy) and [truthshield_demo](https://github.com/serisnguyen/truthshield_demo). See [variant comparison](docs/variant-comparison.md) for the review and remaining scope. No claims of independent authorship or measured detection performance are made.
